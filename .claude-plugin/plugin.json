@@ -1,0 +1,12 @@
+{
+  "name": "presentation-designer-agent",
+  "description": "Builds slide decks from code on a brand kit and checks the rendered file. Text sits left and pictures right, live shared decks are guarded by a fresh read and a fingerprint before each edit and slides are named by title. Also builds companion documents, spreadsheets, PDFs and HTML reports from code on the same kit and checks each in the format the reader opens. Use for a pitch deck, a rebrand of an approved deck, a deck audit, a branded report or a one-page summary.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/presentation-designer-agent",
+  "repository": "https://github.com/bhaweshtibrewal/presentation-designer-agent",
+  "license": "Apache-2.0",
+  "keywords": ["design", "agent skill", "xtarvrse"]
+}

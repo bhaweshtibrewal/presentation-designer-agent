@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Presentation Designer Agent"
+abstract: "Presentation Designer Agent is a free, open-source AI agent skill. It builds slide decks from code on a brand kit and checks the rendered file."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/presentation-designer-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI presentation designer"
+  - "slide deck design"
+  - "pitch deck layout"
+  - "branded slides"
+  - "deck from an outline"
+  - "speaker notes"
+  - "presentation review"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
