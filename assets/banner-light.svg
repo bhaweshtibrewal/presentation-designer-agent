@@ -142,27 +142,27 @@
 <line x1="928.8" y1="98.7" x2="781.0" y2="51.7" stroke="#B03A6B" stroke-opacity="0.4" stroke-width="1.2"/>
 <line x1="1199.3" y1="302.4" x2="1060.0" y2="324.4" stroke="#B03A6B" stroke-opacity="0.4" stroke-width="1.2"/>
 <line x1="1199.3" y1="302.4" x2="1123.1" y2="54.7" stroke="#B03A6B" stroke-opacity="0.4" stroke-width="1.2"/>
-<circle cx="917.3" cy="216.7" r="20" fill="url(#halo)"/>
+<circle cx="917.3" cy="216.7" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="917.3" cy="216.7" r="4.2" fill="#B03A6B"/>
-<circle cx="917.3" cy="216.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="1060.0" cy="324.4" r="20" fill="url(#halo)"/>
+<circle cx="917.3" cy="216.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="1060.0" cy="324.4" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="1060.0" cy="324.4" r="4.2" fill="#B03A6B"/>
-<circle cx="1060.0" cy="324.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="781.0" cy="51.7" r="20" fill="url(#halo)"/>
+<circle cx="1060.0" cy="324.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="781.0" cy="51.7" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="781.0" cy="51.7" r="4.2" fill="#B03A6B"/>
-<circle cx="781.0" cy="51.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="1123.1" cy="54.7" r="20" fill="url(#halo)"/>
+<circle cx="781.0" cy="51.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="1123.1" cy="54.7" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="1123.1" cy="54.7" r="4.2" fill="#B03A6B"/>
-<circle cx="1123.1" cy="54.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="699.2" cy="270.4" r="20" fill="url(#halo)"/>
+<circle cx="1123.1" cy="54.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="699.2" cy="270.4" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="699.2" cy="270.4" r="4.2" fill="#B03A6B"/>
-<circle cx="699.2" cy="270.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="928.8" cy="98.7" r="20" fill="url(#halo)"/>
+<circle cx="699.2" cy="270.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="928.8" cy="98.7" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="928.8" cy="98.7" r="4.2" fill="#B03A6B"/>
-<circle cx="928.8" cy="98.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
-<circle cx="1199.3" cy="302.4" r="20" fill="url(#halo)"/>
+<circle cx="928.8" cy="98.7" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
+<circle cx="1199.3" cy="302.4" r="20" fill="#B03A6B" fill-opacity=".14"/>
 <circle cx="1199.3" cy="302.4" r="4.2" fill="#B03A6B"/>
-<circle cx="1199.3" cy="302.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".45"/>
+<circle cx="1199.3" cy="302.4" r="9" fill="none" stroke="#B03A6B" stroke-opacity=".5"/>
 <circle cx="645.0" cy="109.4" r="0.8" fill="#7A766E" fill-opacity=".5"/>
 <circle cx="556.9" cy="123.5" r="0.9" fill="#7A766E" fill-opacity=".5"/>
 <circle cx="1236.2" cy="357.8" r="0.6" fill="#7A766E" fill-opacity=".5"/>
@@ -226,9 +226,9 @@
 <rect width="1280" height="400" fill="url(#fade)"/>
 </g>
 <rect x=".5" y=".5" width="1279" height="399" rx="18" fill="none" stroke="#E2DED6"/>
-<rect x="56" y="52" width="278" height="30" rx="15" fill="#F1EFEA" stroke="#E2DED6"/>
+<rect x="56" y="52" width="404" height="30" rx="15" fill="#F1EFEA" stroke="#E2DED6"/>
 <circle cx="73" cy="67" r="4.5" fill="#B03A6B"/>
-<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#45433F">XTARVRSE SKILLS  ·  DESIGN</text>
+<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#45433F">BHAWESH TIBREWAL  ·  AI AGENT  ·  DESIGN</text>
 <text x="53" y="170" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4" fill="#0E0E11">Presentation Designer Agent</text>
 <text x="56" y="215" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#45433F">Builds slide decks from code on a brand kit and checks the rendered</text>
 <text x="56" y="244" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#45433F">file</text>
