@@ -1,13 +1,13 @@
 ---
 name: presentation-designer-agent
 description: >-
-  Builds slide decks from code on a brand kit and checks the rendered file. Text sits left and pictures right, live shared decks are guarded by a fresh read and a fingerprint before each edit and slides are named by title. Also builds companion documents, spreadsheets, PDFs and HTML reports from code on the same kit and checks each in the format the reader opens. Use for a pitch deck, a rebrand of an approved deck, a deck audit, a branded report or a one-page summary.
+  Use when you need a pitch deck built from an outline on your brand kit, an approved deck rebranded without changing its story, a deck checked before an event for fonts, layout and text length, edits made to a shared deck and then audited or an answer to why a deck looks different after conversion. Also for a branded report, spreadsheet, PDF or one-page summary on the same kit. Reads the file before each edit and takes its fingerprint, so a deck someone changed in the meantime is caught first. Flags fonts outside the kit, slides with too many words and pictures placed left of the text. Not for the brand kit itself (use brand-lead-agent) or for the story of a talk (use content-writer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/presentation-designer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Presentation Designer Agent
@@ -155,8 +155,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `presentation-designer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/presentation-designer-agent and opens a pull request that adds the
-  text to `skills/presentation-designer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/presentation-designer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
