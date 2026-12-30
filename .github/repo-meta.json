@@ -1,6 +1,6 @@
 {
   "description": "Presentation Designer Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds slide decks from code on a brand kit and checks the rendered file. Text sits left and pictures right. Apache-2.0.",
-  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/presentation-designer-agent/",
+  "homepage": "https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/",
   "topics": [
     "presentation",
     "slides",
