@@ -2,6 +2,12 @@
 
 All notable changes to Presentation Designer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.2
+
+- The page has a new title: "Presentation Designer: slides that look designed and stay editable". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.6.1
 
 - Fixed: `deck_check.py` passed a deck with an open `[?]` and a table whose total did not add up. It flags `[?]`, TODO, TBD, sample text and brackets such as `[your name]`, also in tables and speaker notes. It flags each table row called Total that does not match the rows above. **A deck that passed before can be flagged now.**
