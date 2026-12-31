@@ -119,7 +119,7 @@ def look(path, min_size=12.0):
             paper = _colour(own.find("p:bgPr", NS), scheme) if own is not None else base
             tree = root.find("p:cSld/p:spTree", NS)
             inside = {id(x) for g in tree.iter(f"{{{NS['p']}}}grpSp") for x in g.iter()}
-            titled = False
+            titled, areas = False, []                    # areas: filled shapes so far, text can stand on them
             for el in tree.iter():
                 kind = el.tag.rsplit("}", 1)[1]
                 if kind not in ("sp", "pic", "graphicFrame"):
@@ -135,6 +135,10 @@ def look(path, min_size=12.0):
                 what = f'"{said[:30]}"' if said else "a picture" if kind == "pic" else "a shape"
                 if placed and (x < -9525 or y < -9525 or x + w > wide + 9525 or y + h > high + 9525):
                     flags.append(("off", f"{label}: {what} is partly off the slide"))
+                if placed and kind == "pic":
+                    areas.append((x, y, w, h, None))
+                elif placed and kind == "sp" and not said and el.find("p:spPr/a:solidFill", NS) is not None:
+                    areas.append((x, y, w, h, _colour(el.find("p:spPr", NS), scheme)))
                 if kind == "pic":
                     if not (el.find("p:nvPicPr/p:cNvPr", NS).get("descr") if el.find("p:nvPicPr/p:cNvPr", NS) is not None else ""):
                         flags.append(("alt", f"{label}: a picture has no alt text"))
@@ -144,7 +148,8 @@ def look(path, min_size=12.0):
                 sizes, sure, weak, need, body = [], True, None, 0.0, el.find("p:txBody/a:bodyPr", NS)
                 fill = _colour(el.find("p:spPr", NS), scheme)
                 other = el.find("p:spPr", NS) is not None and any(el.find(f"p:spPr/a:{k}", NS) is not None for k in ("gradFill", "blipFill", "pattFill"))
-                back = fill or (None if other or (el.find("p:spPr/a:solidFill", NS) is not None) else paper)
+                back = fill or (None if other or (el.find("p:spPr/a:solidFill", NS) is not None) else
+                                next((a[4] for a in reversed(areas) if placed and a[0] <= x and a[1] <= y and a[0] + a[2] >= x + w and a[1] + a[3] >= y + h), paper))
                 pad = [int(body.get(k, d)) if body is not None else d for k, d in (("lIns", 91440), ("rIns", 91440), ("tIns", 45720), ("bIns", 45720))]
                 room = (w - pad[0] - pad[1]) / 12700
                 for p in el.iter(f"{{{NS['a']}}}p"):

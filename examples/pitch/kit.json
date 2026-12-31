@@ -1,6 +1,5 @@
 {
-  "colours": {"ink": "#16191D", "paper": "#FFFFFF", "accent": "#1F5FD6", "muted": "#5B6470"},
-  "fonts": {"heading": "Arial", "body": "Arial"},
-  "sizes": {"title": 44, "heading": 32, "body": 24, "caption": 12},
+  "look": "field",
+  "name": "Wet Hands",
   "footer": "Wet Hands, invented example"
 }

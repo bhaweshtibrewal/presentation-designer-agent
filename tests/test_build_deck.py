@@ -101,14 +101,14 @@ def test_look_finds_each_fault():
         return change
     assert _damage(on(2, b"from memory.", b"from memory. " + b"She writes it down twice. " * 30))[0] == ["spill"]
     assert "alt" in _damage(on(3, b' descr="', b' title="'))[0]
-    assert _damage(on(8, b'<p:ph type="title"/>', b""))[0] == ["title"]
+    assert _damage(on(9, b'<p:ph type="title"/>', b""))[0] == ["title"]
     assert "small" in _damage(on(6, b'sz="1200"', b'sz="900"'))[0]
-    assert "faint" in _damage(on(4, b'val="5B6470"', b'val="B8C0CA"'))[0]
-    assert "off" in _damage(on(2, b'<a:off x="685800" y="1965960"/>', b'<a:off x="9685800" y="1965960"/>'))[0]
+    assert "faint" in _damage(on(4, b'<a:schemeClr val="accent2"/>', b'<a:srgbClr val="B8C0CA"/>'))[0]
+    assert "off" in _damage(on(2, b'<a:off x="4206240" y="2240280"/>', b'<a:off x="9206240" y="2240280"/>'))[0]
 
 
 def test_text_from_a_template_is_said_to_be_unchecked():
-    faults, unknown = _damage(lambda n, d: d.replace(b' sz="2400"', b"") if n == "ppt/slides/slide2.xml" else d)
+    faults, unknown = _damage(lambda n, d: d.replace(b' sz="2800"', b"") if n == "ppt/slides/slide2.xml" else d)
     assert faults == [] and unknown == 1
 
 

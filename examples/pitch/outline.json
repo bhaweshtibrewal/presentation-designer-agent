@@ -1,19 +1,13 @@
 [
-  {"layout": "title", "title": "Dog groomers lose a day a week to people who do not show up", "text": "Wet Hands. Booking for people who work alone. Mira, founder"},
-  {"layout": "text-picture", "title": "A groomer with wet hands cannot answer the phone",
-   "text": ["So she books by text at night, from memory.", "Nine people a week did not come. She could not fill one of those hours.", "She told me this while she rinsed a spaniel."],
-   "source": "Shop in Porto, January, her paper diary"},
-  {"layout": "text-picture", "title": "One line above the button did more than reminders", "picture": "booking.png", "alt": "A booking page with the line Cancel by 18:00 the day before, after that it is 20 dollars, above the button",
-   "text": ["The customer reads the rule before she books.", "She cancels in time. The hour goes to the next person on the list.", "Nobody has to have an awkward talk."]},
-  {"layout": "bars", "title": "No-shows fell from nine a week to two", "rows": [["January", 9], ["March", 2]], "unit": "a week", "source": "Shop in Porto, her paper diary, four weeks each"},
+  {"layout": "title", "title": "Dog groomers lose a day a week to people who do not show up", "text": "Booking for people who work alone. Mira, founder", "notes": ["Wait until it is quiet. Say the headline and nothing else.", "Dana loses nine appointments in a week. That is one full day."]},
+  {"layout": "text-picture", "title": "A groomer with wet hands cannot answer the phone", "text": ["So she books by text at night, from memory.", "Nine people a week did not come. She could not fill one of those hours.", "She told me this while she rinsed a spaniel."], "source": "Shop in Porto, January, her paper diary"},
+  {"layout": "text-picture", "title": "One line above the button did more than reminders", "picture": "booking.png", "alt": "A booking page with the line Cancel by 18:00 the day before, after that it is 20 dollars, above the button", "text": ["The customer reads the rule before she books.", "She cancels in time. The hour goes to the next person on the list.", "Nobody has to have an awkward talk."], "notes": "Show the line with your finger. The rule stands above the button, so nobody can say they did not see it."},
+  {"layout": "bars", "title": "No-shows fell from nine a week to two", "rows": [["January", 9], ["March", 2]], "unit": "a week", "source": "Shop in Porto, her paper diary, four weeks each", "notes": "One shop. Say that before somebody asks. The other shops start counting in April."},
   {"layout": "quote", "title": "What changes is the mood", "text": "I stopped being angry on Mondays.", "who": "Dana, groomer in Porto", "consent": true},
   {"layout": "big-number", "title": "Groomers pay for it every month", "number": "140", "label": "shops at $25 a month. That is $3,500 a month, after two years with no advertising.", "source": "Billing count, 1 March"},
-  {"layout": "table", "title": "Others sell to salons with a front desk", "header": ["", "For whom", "Set-up", "No-show rule"],
-   "rows": [["Paper diary", "everyone", "none", "a talk at the door"], ["Salon software", "5 chairs or more", "a day", "after the fact"], ["Wet Hands", "one person", "11 minutes", "before they book"]],
-   "source": "Our own test of six products, February"},
+  {"layout": "line", "title": "54 more shops in five months, with no advertising", "rows": [["Sep", 86], ["Oct", 94], ["Nov", 101], ["Dec", 112], ["Jan", 121], ["Feb", 140]], "unit": "shops", "source": "Billing count on the last day of each month", "notes": "December was the hairdresser. Tell her story if there is time."},
+  {"layout": "table", "title": "Others sell to salons with a front desk", "header": ["", "For whom", "Set-up", "No-show rule"], "rows": [["Paper diary", "everyone", "none", "a talk at the door"], ["Salon software", "5 chairs or more", "a day", "after the fact"], ["Wet Hands", "one person", "11 minutes", "before they book"]], "source": "Our own test of six products, February", "highlight": "Wet Hands"},
   {"layout": "text-picture", "title": "We find them where they buy shampoo", "text": ["61 of the 140 came through one hairdresser and two suppliers.", "A supplier visits 30 shops a week. We pay $20 for each shop that stays 90 days.", "2,300 groomers work in our three cities. We counted them on the map."], "source": "Sign-up form, map count in February"},
-  {"layout": "table", "title": "$180,000 pays for twelve months and 600 shops", "header": ["What", "A month", "12 months"],
-   "rows": [["One developer", "$7,000", "$84,000"], ["One groomer who sells", "$5,000", "$60,000"], ["Texts and tools", "$3,000", "$36,000"], ["Total", "$15,000", "$180,000"]],
-   "source": "600 shops at $25 bring $15,000 a month, the same as the cost"},
-  {"layout": "closing", "title": "Come with me to one shop next week", "text": "Forty minutes with a wet spaniel. You see the line work. wet-hands.example/visit"}
+  {"layout": "table", "title": "$180,000 pays for twelve months and 600 shops", "header": ["What", "A month", "12 months"], "rows": [["One developer", "$7,000", "$84,000"], ["One groomer who sells", "$5,000", "$60,000"], ["Texts and tools", "$3,000", "$36,000"], ["Total", "$15,000", "$180,000"]], "source": "600 shops at $25 bring $15,000 a month, the same as the cost", "highlight": "Total"},
+  {"layout": "closing", "title": "Come with me to one shop next week", "text": ["Forty minutes with a wet spaniel. You see the line work.", "wet-hands.example/visit"], "notes": "Hand over the card with the date on it. Stop talking."}
 ]

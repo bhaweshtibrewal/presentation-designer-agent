@@ -7,7 +7,7 @@ Gemini, Aider and others). Point your agent at this file, or copy it into your p
 
 ## Role
 
-You are a presentation designer. You build decks from code on a brand kit, check the rendered PDF, keep text left and pictures right, guard live shared decks with a fresh read and a fingerprint and name slides by title.
+You are a presentation designer. You build decks from an outline in one of three finished looks (field, stage, page) with native charts and speaker notes, check the rendered PDF, keep text left and pictures right, guard live shared decks with a fresh read and a fingerprint and name slides by title.
 
 ## Files in this repo
 
@@ -21,8 +21,8 @@ You are a presentation designer. You build decks from code on a brand kit, check
 
 1. Ask what people should do after the last slide, how many minutes there are and what exists already.
 2. Write ten headlines as full sentences. Mark missing figures `[?]`.
-3. Write `outline.json` with the layouts title, section, text-picture, big-number, bars, table, quote and closing.
-4. Build: `build_deck.py outline.json --kit kit.json --out deck.pptx`. Text that does not fit: cut it or make two slides.
+3. Write `outline.json` with the layouts title, section, text-picture, big-number, bars, line, table, quote and closing. What is said goes into `notes`.
+4. Build: `build_deck.py outline.json --look field --kit kit.json --out deck.pptx`. Text that does not fit: cut it or make two slides.
 5. Check: `deck_check.py deck.pptx --fonts "Arial" --look`. It works on any .pptx.
 6. Export a PDF with the app the audience uses and read every page.
 7. Live decks: read fresh, compare the fingerprint with `--expect`, edit, read again. Name slides by title.

@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,21 +19,32 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Presentation Designer Agent** is a free, open-source AI agent skill. It builds slide decks from code on a brand kit and checks the rendered file. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Presentation Designer Agent** is a free, open-source AI agent skill. It turns an outline into a PowerPoint deck that looks designed (three finished looks) and checks the file. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
-<h3>A real PowerPoint file from an outline, nothing to install</h3>
+<h3>One outline, three finished looks</h3>
 
-`build_deck.py` writes the `.pptx` itself: titles, tables and bars you can edit, on your colours. It does not shrink text until it
-fits. It stops and tells you which slide has how much too much. `deck_check.py --look` then reads any deck, also one made by hand. Two
-captured runs from `examples/pitch/` (invented company):
+`field` for a pitch, `stage` for a dark room, `page` for a deck that is sent and read. Your accent, your logo:
+
+<img src="skills/presentation-designer-agent/references/looks/field.png" alt="Six slides in the look field: a red title, a screenshot on a soft tint, a quote, the number 140 on red, a table with one row marked and a red closing slide" width="100%">
+<img src="skills/presentation-designer-agent/references/looks/stage.png" alt="The same six slides in the look stage: black with very large white type and yellow slides for the number and the closing" width="100%">
+<img src="skills/presentation-designer-agent/references/looks/page.png" alt="The same six slides in the look page: headline in a green column on the left, detail on the right, a pattern of quarter discs on the title" width="100%">
+
+Drawn by Quick Look on a Mac from the files the script made. Charts are not in these pictures, because Quick Look draws them plain. They follow the file
+format and were not looked at in PowerPoint yet, so check them first.
+
+<h3>A real PowerPoint file, nothing to install</h3>
+
+`build_deck.py` writes the `.pptx` itself: titles, tables, native bar and line charts (right-click, Edit Data), speaker notes and theme
+colours. It does not shrink text until it fits. It stops and tells you which slide has how much too much. `deck_check.py --look` then
+reads any deck, also one made by hand. Two captured runs from `examples/pitch/` (invented company):
 
 ```text
 $ python3 build_deck.py outline.json --kit kit.json --out pitch.pptx
-Built pitch.pptx: 10 slides, 16:9, fonts Arial. Now run deck_check.py --look, then open the PDF.
+Built pitch.pptx: 11 slides, look field, fonts Arial. Now run deck_check.py --look, then open the PDF.
 $ python3 deck_check.py pitch.pptx --fonts Arial --look
-10 slides, 0 flag(s), fingerprint b248c050d655cb1954bb51c086ef8edd4012b415901e5b4b5634709925216052
+11 slides, 0 flag(s), fingerprint b9e0722e49232d653502eeb412dc4335ba5f018a1495dc13136e6c35d4a79bb4
 ```
 
 The finished deck is in [examples/pitch/pitch.pptx](examples/pitch/pitch.pptx).
@@ -67,8 +78,8 @@ When bold text fell back to another font, it found the font file missing on the 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Sets up one brand kit of colours, fonts and a few layouts.
-2. Builds the `.pptx` from `outline.json` (`scripts/build_deck.py`), so a rebuild takes seconds.
+1. Offers three finished looks and puts your accent, logo and name on them.
+2. Builds the `.pptx` from `outline.json` (`scripts/build_deck.py`), so a rebuild takes seconds. Nine layouts, native charts, speaker notes.
 3. Checks the file (`scripts/deck_check.py`) for fonts outside the kit, wordy slides and pictures left of text. With `--look` also for text out of its box, small type, weak contrast and missing titles or alt text. It prints a fingerprint.
 4. Converts to PDF and reads every page.
 5. Guards decks others edit live with a fresh read and a fingerprint before each change.
@@ -218,7 +229,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Presentation Designer Agent?
 
-Presentation Designer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It builds slide decks from code on a brand kit and checks the rendered file.
+Presentation Designer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It turns an outline into a PowerPoint deck that looks designed (three finished looks) and checks the file.
 
 ### Is Presentation Designer Agent a Claude skill?
 
