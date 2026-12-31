@@ -1,6 +1,6 @@
 # Presentation Designer Agent
 
-> Presentation Designer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds slide decks from code on a brand kit and checks the rendered file. Text sits left and pictures right, live shared decks are guarded by a fresh read and a fingerprint before each edit and slides are named by. Free under Apache-2.0.
+> Presentation Designer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Get a PowerPoint deck that looks designed, with charts you can edit. Has three finished looks to choose from. One script makes a real PowerPoint file with editable charts and speaker notes and needs no install. Free under Apache-2.0.
 
 Presentation Designer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/presentation-designer-agent. Apache-2.0. See NOTICE.
