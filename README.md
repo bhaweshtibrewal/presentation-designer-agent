@@ -23,32 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>One outline, three finished looks</h3>
-
-`field` for a pitch, `stage` for a dark room, `page` for a deck that is sent and read. Your accent, your logo:
-
-<img src="skills/presentation-designer-agent/references/looks/field.png" alt="Six slides in the look field: a red title, a screenshot on a soft tint, a quote, the number 140 on red, a table with one row marked and a red closing slide" width="100%">
-<img src="skills/presentation-designer-agent/references/looks/stage.png" alt="The same six slides in the look stage: black with very large white type and yellow slides for the number and the closing" width="100%">
-<img src="skills/presentation-designer-agent/references/looks/page.png" alt="The same six slides in the look page: headline in a green column on the left, detail on the right, a pattern of quarter discs on the title" width="100%">
-
-Drawn by Quick Look on a Mac from the files the script made. Charts are not in these pictures, because Quick Look draws them plain. They follow the file
-format and were not looked at in PowerPoint yet, so check them first.
-
-<h3>A real PowerPoint file, nothing to install</h3>
-
-`build_deck.py` writes the `.pptx` itself: titles, tables, native bar and line charts (right-click, Edit Data), speaker notes and theme
-colours. It does not shrink text until it fits. It stops and tells you which slide has how much too much. `deck_check.py --look` then
-reads any deck, also one made by hand. Two captured runs from `examples/pitch/` (invented company):
-
-```text
-$ python3 build_deck.py outline.json --kit kit.json --out pitch.pptx
-Built pitch.pptx: 11 slides, look field, fonts Arial. Now run deck_check.py --look, then open the PDF.
-$ python3 deck_check.py pitch.pptx --fonts Arial --look
-11 slides, 0 flag(s), fingerprint 1450000544de777107413c5b73b3e6b029fa1239b0bf76f8d034680e942f9b9e
-```
-
-The finished deck is in [examples/pitch/pitch.pptx](examples/pitch/pitch.pptx).
-
 <h3>Fonts outside your kit</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Fonts outside your kit: a captured run" width="470">
@@ -77,6 +51,32 @@ When bold text fell back to another font, it found the font file missing on the 
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+<h3>One outline, three finished looks</h3>
+
+`field` for a pitch, `stage` for a dark room, `page` for a deck that is sent and read. Your accent, your logo:
+
+<img src="skills/presentation-designer-agent/references/looks/field.png" alt="Six slides in the look field: a red title, a screenshot on a soft tint, a quote, the number 140 on red, a table with one row marked and a red closing slide" width="100%">
+<img src="skills/presentation-designer-agent/references/looks/stage.png" alt="The same six slides in the look stage: black with very large white type and yellow slides for the number and the closing" width="100%">
+<img src="skills/presentation-designer-agent/references/looks/page.png" alt="The same six slides in the look page: headline in a green column on the left, detail on the right, a pattern of quarter discs on the title" width="100%">
+
+Drawn by Quick Look on a Mac from the files the script made. Charts are not in these pictures, because Quick Look draws them plain. They follow the file
+format and were not looked at in PowerPoint yet, so check them first.
+
+<h3>A real PowerPoint file, nothing to install</h3>
+
+`build_deck.py` writes the `.pptx` itself: titles, tables, native bar and line charts (right-click, Edit Data), speaker notes and theme
+colours. It does not shrink text until it fits. It stops and tells you which slide has how much too much. `deck_check.py --look` then
+reads any deck, also one made by hand. Two captured runs from `examples/pitch/` (invented company):
+
+```text
+$ python3 build_deck.py outline.json --kit kit.json --out pitch.pptx
+Built pitch.pptx: 11 slides, look field, fonts Arial. Now run deck_check.py --look, then open the PDF.
+$ python3 deck_check.py pitch.pptx --fonts Arial --look
+11 slides, 0 flag(s), fingerprint 1450000544de777107413c5b73b3e6b029fa1239b0bf76f8d034680e942f9b9e
+```
+
+The finished deck is in [examples/pitch/pitch.pptx](examples/pitch/pitch.pptx).
 
 1. Offers three finished looks and puts your accent, logo and name on them.
 2. Builds the `.pptx` from `outline.json` (`scripts/build_deck.py`), so a rebuild takes seconds. Nine layouts, native charts, speaker notes.
