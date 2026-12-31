@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Presentation Designer Agent: Builds slide decks from code on a brand kit and checks the rendered file. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Presentation Designer Agent: Get a PowerPoint deck that looks designed, with charts you can edit. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Presentation Designer Agent: AI agent skill
 
-<h3>Edit a shared deck without overwriting what a colleague changed a minute ago.</h3>
+<h3>Get a PowerPoint deck that looks designed, with charts you can edit.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of deck_check.py: a test deck gets a wordy slide, a font outside the kit and a picture on the left, then an out-of-date fingerprint stops the edit." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="Captured runs: build_deck.py refuses a slide with too much text, builds an eleven-slide pitch from its outline and deck_check.py finds nothing to flag." width="100%"></picture></p>
 
 </div>
 
@@ -39,15 +39,15 @@ If the deck is not the one you read, it exits before any change and tells you to
 
 <br clear="all">
 
-<h3>A bad render is traced to its cause</h3>
+<h3>Headlines that tell the story alone</h3>
 
-<img align="right" src="assets/row-3.svg" alt="A bad render is traced to its cause: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="Headlines that tell the story alone: quoted from the worked example" width="470">
 
-When bold text fell back to another font, it found the font file missing on the build machine.
+Read only the titles and you know the whole pitch. It writes those first.
 
 <br clear="all">
 
-**What it won't do:** the brand kit itself (use the [Brand Lead Agent](https://github.com/bhaweshtibrewal/brand-lead-agent)) or the story of a talk (use the [Content Writer Agent](https://github.com/bhaweshtibrewal/content-writer-agent)).
+**What it won't do:** the brand kit itself (use the [Brand Lead Agent](https://github.com/bhaweshtibrewal/brand-lead-agent)) or writing a long article (use the [Content Writer Agent](https://github.com/bhaweshtibrewal/content-writer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -101,6 +101,9 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/presentation-designer-agent
 cd presentation-designer-agent/examples
+python3 ../skills/presentation-designer-agent/scripts/build_deck.py pitch/too-long.json --kit pitch/kit.json --out first.pptx
+python3 ../skills/presentation-designer-agent/scripts/build_deck.py pitch/outline.json --kit pitch/kit.json --out new.pptx
+python3 ../skills/presentation-designer-agent/scripts/deck_check.py new.pptx --fonts Arial --look
 python3 ../skills/presentation-designer-agent/scripts/deck_check.py deck.pptx --fonts "Kit Sans" --max-words 60
 python3 ../skills/presentation-designer-agent/scripts/deck_check.py deck.pptx --fonts "Kit Sans" --max-words 60 --expect abc123def456
 ```

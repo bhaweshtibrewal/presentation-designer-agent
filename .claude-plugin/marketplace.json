@@ -8,7 +8,7 @@
     {
       "name": "presentation-designer-agent",
       "source": "./",
-      "description": "Use when a slide deck has to be built, checked or rebranded: a pitch deck or talk from an outline, a deck on the brand kit, an approved deck rebranded in place, a last check of a deck before the event or edits to a deck other people are editing live. Also for finding out why a deck looks different after it was converted and for a proposal, report, spreadsheet or one-page PDF in the same look. Includes a script that makes a real PowerPoint file from an outline with nothing to install and one that finds text running out of its box, weak contrast, small type, missing alt text, wrong fonts and wordy slides. Never invents the numbers. Not for the brand kit itself (use brand-lead-agent) or writing a long article (use content-writer-agent)."
+      "description": "Use when a slide deck has to be built, checked or rebranded: a pitch deck or talk from an outline, a deck on the brand kit, an approved deck rebranded in place, a last check of a deck before the event or edits to a deck other people are editing live. Also for finding out why a deck looks different after it was converted and for a proposal, report, spreadsheet or one-page PDF in the same look. Has three finished looks to choose from. One script makes a real PowerPoint file with editable charts and speaker notes and needs no install. Another finds text running out of its box, weak contrast, small type, missing alt text, wrong fonts and wordy slides. Never invents the numbers. Not for the brand kit itself (use brand-lead-agent) or writing a long article (use content-writer-agent)."
     }
   ]
 }
