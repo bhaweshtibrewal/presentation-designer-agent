@@ -44,7 +44,7 @@ reads any deck, also one made by hand. Two captured runs from `examples/pitch/` 
 $ python3 build_deck.py outline.json --kit kit.json --out pitch.pptx
 Built pitch.pptx: 11 slides, look field, fonts Arial. Now run deck_check.py --look, then open the PDF.
 $ python3 deck_check.py pitch.pptx --fonts Arial --look
-11 slides, 0 flag(s), fingerprint b9e0722e49232d653502eeb412dc4335ba5f018a1495dc13136e6c35d4a79bb4
+11 slides, 0 flag(s), fingerprint 1450000544de777107413c5b73b3e6b029fa1239b0bf76f8d034680e942f9b9e
 ```
 
 The finished deck is in [examples/pitch/pitch.pptx](examples/pitch/pitch.pptx).
