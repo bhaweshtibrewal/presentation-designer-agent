@@ -2,6 +2,13 @@
 
 All notable changes to Presentation Designer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New `scripts/build_deck.py`: makes a real PowerPoint file from an outline and a brand kit with only the Python standard library. Eight layouts, native text, tables and bars, alt text and titles. It stops when text does not fit, when a colour is too faint or when a quote has no recorded yes.
+- `deck_check.py --look` also finds text that runs out of its box, small type, weak contrast, things off the slide, a missing title and missing alt text. It says what it could not check. A file that is not a deck stops with a message (exit 3).
+- New `references/pitch-outline.md` and a worked ten-slide example in `examples/pitch/`, with the deck itself. `slide-rules.md` is gone: the builder keeps those rules.
+- `SKILL.md` is shorter and starts from three questions. Setup is optional.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

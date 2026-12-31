@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,21 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Presentation Designer Agent** is a free, open-source AI agent skill. It builds slide decks from code on a brand kit and checks the rendered file. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+<h3>A real PowerPoint file from an outline, nothing to install</h3>
+
+`build_deck.py` writes the `.pptx` itself: titles, tables and bars you can edit, on your colours. It does not shrink text until it
+fits. It stops and tells you which slide has how much too much. `deck_check.py --look` then reads any deck, also one made by hand. Two
+captured runs from `examples/pitch/` (invented company):
+
+```text
+$ python3 build_deck.py outline.json --kit kit.json --out pitch.pptx
+Built pitch.pptx: 10 slides, 16:9, fonts Arial. Now run deck_check.py --look, then open the PDF.
+$ python3 deck_check.py pitch.pptx --fonts Arial --look
+10 slides, 0 flag(s), fingerprint b248c050d655cb1954bb51c086ef8edd4012b415901e5b4b5634709925216052
+```
+
+The finished deck is in [examples/pitch/pitch.pptx](examples/pitch/pitch.pptx).
 
 <h3>Fonts outside your kit</h3>
 
@@ -53,16 +68,16 @@ When bold text fell back to another font, it found the font file missing on the 
 <summary><b>Everything it does, in full</b></summary>
 
 1. Sets up one brand kit of colours, fonts and a few layouts.
-2. Builds the deck from a script and an outline data file, so a rebuild takes seconds.
-3. Checks the file (`scripts/deck_check.py`) for fonts outside the kit, wordy slides and pictures left of text. It prints a fingerprint.
+2. Builds the `.pptx` from `outline.json` (`scripts/build_deck.py`), so a rebuild takes seconds.
+3. Checks the file (`scripts/deck_check.py`) for fonts outside the kit, wordy slides and pictures left of text. With `--look` also for text out of its box, small type, weak contrast and missing titles or alt text. It prints a fingerprint.
 4. Converts to PDF and reads every page.
 5. Guards decks others edit live with a fresh read and a fingerprint before each change.
 6. **Document kit.** Proposals, reports, spreadsheets, PDFs and HTML reports built from code on the same kit as the deck, each checked in the format the reader opens.
 7. **House-look defaults.** The shared never-list, switchable item by item, applied to decks and documents.
 8. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/presentation-designer-agent.md`, detects what
-   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+   it can and asks at most 3 questions with defaults (never a secret, never over your edits).
 
-The script uses only the Python standard library and reads `.pptx` files directly. Run the tests with `python3 tests/run_all.py`.
+The scripts use only the Python standard library and read and write `.pptx` files directly. Run the tests with `python3 tests/run_all.py`.
 
 </details>
 
@@ -112,31 +127,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
 `.crew/presentation-designer-agent.md` (this role's answers). If they are missing it detects what it can from your
-project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
+project, asks at most 3 short questions with a default for each and shows what it will save before saving it. Say
 "skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
 secret (only the name of an environment variable) and never overwrites a line you edited.
 
 ## How it works
 
-1. The skill is one folder: `skills/presentation-designer-agent/SKILL.md` plus 5 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/presentation-designer-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is Markdown plus one standard-library Python script (`deck_check.py`) that runs only when you call it. No account.
+4. The skill is Markdown plus two standard-library Python scripts (`build_deck.py`, `deck_check.py`) that run only when you call them. No account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- Check the rendered file. Convert to PDF and look at every page before you hand it over.
-- Text on the left, pictures on the right, on any slide that has both.
-- On a deck others edit live, take a fresh read and a revision fingerprint right before each change. Stop if it moved.
-- Finish the edits you were asked for before you start any audit, then audit a fresh read.
-- Name slides by their title in notes and rules. A number is a dated aside, because numbers shift.
-- Rebrand an approved deck in place. Do not rewrite its story.
-- Never copy another team's or company's template, layout or style. Build from your own kit.
+- Never invent facts, numbers or quotes. A quote needs that person's yes.
+- Every figure has a source line. Every sum is done again before the deck goes out.
+- One idea for each slide. Text on the left, picture on the right. Every picture has alt text.
+- Rebrand an approved deck without changing its story or words.
+- Name slides by title. Numbers move.
+- Never write over the user's deck. A new build gets a new name.
+- Never copy another company's template. House look: `references/house-look-defaults.md`.
 
 </details>
 
@@ -284,8 +296,8 @@ Installer commands change between versions. If one fails, check it against your 
 
 ```text
 skills/presentation-designer-agent/SKILL.mdthe workflow (Agent Skills format)
-skills/presentation-designer-agent/scripts/deck_check.py
-skills/presentation-designer-agent/references/brand kit, live deck guard, slide rules
+skills/presentation-designer-agent/scripts/build_deck.py, deck_check.py
+skills/presentation-designer-agent/references/pitch outline, brand kit, live deck guard
 skills/presentation-designer-agent/references/house-look-defaults.md   reference
 tests/                            offline tests: python3 tests/run_all.py
 AGENTS.md                         the same workflow for other agents

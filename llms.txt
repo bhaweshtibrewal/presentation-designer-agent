@@ -5,9 +5,9 @@
 Presentation Designer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/presentation-designer-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.4.0. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.0. The skill file is the source of truth for the workflow.
 
-Self-setup: on first use it reads .crew/profile.md and .crew/presentation-designer-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
+Self-setup: on first use it reads .crew/profile.md and .crew/presentation-designer-agent.md, detects what it can and asks at most 3 questions with defaults; "reconfigure" asks again.
 
 ## Use it with
 
@@ -24,6 +24,7 @@ Self-setup: on first use it reads .crew/profile.md and .crew/presentation-design
 - [document-kit.md](https://github.com/bhaweshtibrewal/presentation-designer-agent/blob/main/skills/presentation-designer-agent/references/document-kit.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/presentation-designer-agent/blob/main/skills/presentation-designer-agent/references/worked-example.md): reference the skill loads on demand
 - [house-look-defaults.md](https://github.com/bhaweshtibrewal/presentation-designer-agent/blob/main/skills/presentation-designer-agent/references/house-look-defaults.md): reference the skill loads on demand
+- [pitch-outline.md](https://github.com/bhaweshtibrewal/presentation-designer-agent/blob/main/skills/presentation-designer-agent/references/pitch-outline.md): reference the skill loads on demand
 
 ## Install
 

@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Check a .pptx file: fonts outside the kit, word count per slide, pictures left of the main text, fingerprint.
 
-Usage: deck_check.py deck.pptx [--fonts "Kit Sans,Kit Mono"] [--max-words 60] [--expect <sha256>]
-Exit 0 when clean, 1 when something is flagged, 2 when --expect does not match.
+Usage: deck_check.py deck.pptx [--fonts "Kit Sans,Kit Mono"] [--max-words 60] [--look] [--min-size 12] [--expect <sha256>]
+
+--look also finds what is hard to see while you edit: text that runs out of its box, type under --min-size points, weak contrast
+(under 4.5, or 3 for type of 18 points and more or 14 bold: WCAG 2.2, criterion 1.4.3), things off the slide, a slide with no
+title and a picture with no alt text. Text widths are worked out for Arial, so a near miss needs your eye. Text that takes its size
+or colour from a template is counted and named as not checked.
+Exit 0 when nothing is flagged, 1 when something is, 2 when --expect does not match, 3 when the file cannot be read.
 """
 import argparse
 import hashlib
+import importlib.util
+import pathlib
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -71,6 +78,115 @@ def check(path, kit_fonts=(), max_words=60):
     return flags, slides
 
 
+def _builder():
+    """The text measures live in build_deck.py next to this file."""
+    spec = importlib.util.spec_from_file_location("build_deck", pathlib.Path(__file__).resolve().with_name("build_deck.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _colour(el, scheme):
+    """#RRGGBB of the first plain colour in a solidFill, or None when it is changed or comes from elsewhere."""
+    fill = el.find("a:solidFill", NS) if el is not None else None
+    if fill is None or not len(fill) or len(fill[0]):
+        return None
+    tag, val = fill[0].tag.rsplit("}", 1)[1], fill[0].get("val", "")
+    if tag == "srgbClr":
+        return "#" + val
+    swap = {"tx1": "dk1", "bg1": "lt1", "tx2": "dk2", "bg2": "lt2"}
+    return scheme.get(swap.get(val, val)) if tag == "schemeClr" else None
+
+
+def look(path, min_size=12.0):
+    """(flags, how many text boxes could not be fully checked)."""
+    b, flags, unknown = _builder(), [], 0
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+        scheme, wide, high = {}, 12192000, 6858000
+        if "ppt/theme/theme1.xml" in names:
+            for el in ET.fromstring(z.read("ppt/theme/theme1.xml")).find(".//a:clrScheme", NS):
+                scheme[el.tag.rsplit("}", 1)[1]] = "#" + (el[0].get("val") if el[0].tag.endswith("srgbClr") else el[0].get("lastClr", "000000"))
+        if "ppt/presentation.xml" in names:
+            size = ET.fromstring(z.read("ppt/presentation.xml")).find("p:sldSz", NS)
+            wide, high = (int(size.get("cx")), int(size.get("cy"))) if size is not None else (wide, high)
+        master = ET.fromstring(z.read("ppt/slideMasters/slideMaster1.xml")) if "ppt/slideMasters/slideMaster1.xml" in names else None
+        base = _colour(master.find("p:cSld/p:bg/p:bgPr", NS), scheme) if master is not None else None
+        for i, name in enumerate(slide_names(z), 1):
+            root = ET.fromstring(z.read(name))
+            label = f'slide "{read_slide(z.read(name))["title"]}" (#{i})'
+            own = root.find("p:cSld/p:bg", NS)
+            paper = _colour(own.find("p:bgPr", NS), scheme) if own is not None else base
+            tree = root.find("p:cSld/p:spTree", NS)
+            inside = {id(x) for g in tree.iter(f"{{{NS['p']}}}grpSp") for x in g.iter()}
+            titled = False
+            for el in tree.iter():
+                kind = el.tag.rsplit("}", 1)[1]
+                if kind not in ("sp", "pic", "graphicFrame"):
+                    continue
+                said = " ".join("".join(t.text or "" for t in p.iter(f"{{{NS['a']}}}t")) for p in el.iter(f"{{{NS['a']}}}p")).strip()
+                ph = el.find(".//p:nvPr/p:ph", NS)
+                titled |= ph is not None and ph.get("type") in ("title", "ctrTitle") and bool(said)
+                off, ext = el.find(".//a:off", NS), el.find(".//a:ext[@cx]", NS)
+                if kind == "graphicFrame":
+                    off, ext = el.find("p:xfrm/a:off", NS), el.find("p:xfrm/a:ext", NS)
+                placed = off is not None and ext is not None and id(el) not in inside
+                x, y, w, h = (int(v) for v in (off.get("x"), off.get("y"), ext.get("cx"), ext.get("cy"))) if placed else (0, 0, 0, 0)
+                what = f'"{said[:30]}"' if said else "a picture" if kind == "pic" else "a shape"
+                if placed and (x < -9525 or y < -9525 or x + w > wide + 9525 or y + h > high + 9525):
+                    flags.append(("off", f"{label}: {what} is partly off the slide"))
+                if kind == "pic":
+                    if not (el.find("p:nvPicPr/p:cNvPr", NS).get("descr") if el.find("p:nvPicPr/p:cNvPr", NS) is not None else ""):
+                        flags.append(("alt", f"{label}: a picture has no alt text"))
+                    continue
+                if not said:
+                    continue
+                sizes, sure, weak, need, body = [], True, None, 0.0, el.find("p:txBody/a:bodyPr", NS)
+                fill = _colour(el.find("p:spPr", NS), scheme)
+                other = el.find("p:spPr", NS) is not None and any(el.find(f"p:spPr/a:{k}", NS) is not None for k in ("gradFill", "blipFill", "pattFill"))
+                back = fill or (None if other or (el.find("p:spPr/a:solidFill", NS) is not None) else paper)
+                pad = [int(body.get(k, d)) if body is not None else d for k, d in (("lIns", 91440), ("rIns", 91440), ("tIns", 45720), ("bIns", 45720))]
+                room = (w - pad[0] - pad[1]) / 12700
+                for p in el.iter(f"{{{NS['a']}}}p"):
+                    text, biggest, bold = "", 0.0, False
+                    for r in list(p.findall("a:r", NS)) + list(p.findall("a:fld", NS)):
+                        piece, props = "".join(t.text or "" for t in r.findall("a:t", NS)), r.find("a:rPr", NS)
+                        if not piece.strip():
+                            continue
+                        text += piece
+                        pt = int(props.get("sz")) / 100 if props is not None and props.get("sz") else None
+                        heavy = props is not None and props.get("b") in ("1", "true")
+                        ink = _colour(props, scheme)
+                        if pt is None or ink is None or back is None:
+                            sure = False
+                        if pt:
+                            sizes.append(pt)
+                            biggest, bold = max(biggest, pt), bold or heavy
+                        if ink and back:
+                            got, least = b.contrast(ink, back), 3.0 if pt and (pt >= 18 or (pt >= 14 and heavy)) else 4.5
+                            if got < least and (weak is None or got < weak[0]):
+                                weak = (got, least)
+                    if text and biggest and room > 0:
+                        before = p.find("a:pPr/a:spcBef/a:spcPts", NS)
+                        need += b.lines_needed(text, biggest, room, bold) * biggest * 1.2 + (int(before.get("val")) / 100 if before is not None else 0)
+                if sizes and min(sizes) < min_size:
+                    flags.append(("small", f"{label}: {what} is {min(sizes):g} pt"))
+                if weak:
+                    flags.append(("faint", f"{label}: {what} has a contrast of {weak[0]:.1f}, it needs {weak[1]:g}"))
+                shrink = body is not None and body.find("a:normAutofit", NS) is not None
+                nowrap = body is not None and body.get("wrap") == "none"
+                if kind == "sp" and placed and sizes and not shrink and not nowrap:
+                    have = (h - pad[2] - pad[3]) / 12700
+                    if need > have * 1.02 + 1:
+                        flags.append(("spill", f"{label}: {what} needs about {need / have * 100 if have > 0 else 999:.0f}% of its box"))
+                elif kind == "sp":
+                    sure = False
+                unknown += not sure
+            if not titled:
+                flags.append(("title", f"{label}: no title for screen readers and the outline view"))
+    return flags, unknown
+
+
 MEMBER = "presentation-designer-agent"
 
 
@@ -124,19 +240,35 @@ def main(argv=None):
     ap.add_argument("--fonts", default=None, help="kit fonts, comma separated (profile key brand_fonts)")
     ap.add_argument("--max-words", type=int, default=None, help="profile key deck_max_words, default 60")
     ap.add_argument("--profile", default=".crew/profile.md", help="crew profile with project facts (default .crew/profile.md; a missing file is fine)")
+    ap.add_argument("--look", action="store_true", help="also check spill, type size, contrast, titles and alt text")
+    ap.add_argument("--min-size", type=float, default=12.0, help="smallest type in points (default 12, use 24 for a big room)")
     ap.add_argument("--expect")
     a = ap.parse_args(argv)
     facts = load_profile(a.profile)
     a.fonts = _pick(a.fonts, facts, "brand_fonts", str, "")
     a.max_words = _pick(a.max_words, facts, "deck_max_words", int, 60)
-    fp = fingerprint(a.deck)
+    try:
+        fp = fingerprint(a.deck)
+        with zipfile.ZipFile(a.deck) as z:
+            if not slide_names(z):
+                raise ValueError("there is no slide in it")
+    except (OSError, zipfile.BadZipFile, ValueError) as e:
+        why = getattr(e, "strerror", None) or ("it is not a .pptx file" if isinstance(e, zipfile.BadZipFile) else str(e))
+        print(f"deck_check: cannot check {a.deck}: {why}", file=sys.stderr)
+        return 3
     if a.expect and a.expect != fp:
         print(f"fingerprint changed: expected {a.expect[:12]}, found {fp[:12]}. Read the deck again before editing.")
         return 2
     kit = [f.strip() for f in a.fonts.split(",") if f.strip()]
     flags, slides = check(a.deck, kit, a.max_words)
+    unknown = 0
+    if a.look:
+        more, unknown = look(a.deck, a.min_size)
+        flags += more
     for kind, detail in flags:
         print(f"{kind:<7} {detail}")
+    if unknown:
+        print(f"not checked in full: {unknown} text box(es) take their size, colour or place from a template. Look at those in the PDF.")
     print(f"{len(slides)} slides, {len(flags)} flag(s), fingerprint {fp}")
     return 1 if flags else 0
 

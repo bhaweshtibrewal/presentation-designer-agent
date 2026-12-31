@@ -1,27 +1,25 @@
-# Brand kit for decks
+# Brand kit
 
-One tokens file drives every deck.
+One file drives every deck. No kit yet? Leave it out: the default is black on white with one blue and Arial, which every
+computer has. It looks plain and nothing breaks.
 
 ```json
 {
-  "colours": {"ink": "#1B1F24", "paper": "#FFFFFF", "accent": "#2F6FEB", "muted": "#6B7280"},
-  "fonts": {"heading": "Kit Sans", "body": "Kit Sans"},
-  "sizes": {"title": 40, "heading": 28, "body": 18, "caption": 12},
-  "layouts": ["title", "section", "text-picture", "big-number", "quote", "closing"]
+  "colours": {"ink": "#16191D", "paper": "#FFFFFF", "accent": "#1F5FD6", "muted": "#5B6470"},
+  "fonts": {"heading": "Arial", "body": "Arial"},
+  "sizes": {"title": 44, "heading": 32, "body": 24, "caption": 12},
+  "footer": "Company name"
 }
 ```
 
-## Layouts
+- **Take the accent from the logo**, one colour. `build_deck.py` stops if ink or muted has a contrast under 4.5 on paper, or accent
+  under 3 (it is only used for large type and bars). The two limits are those of WCAG 2.2, criterion 1.4.3, read 31 December 2026:
+  https://www.w3.org/TR/WCAG22/#contrast-minimum
+- **Fonts.** A font that is not on the reader's computer is replaced without a word. For a deck you send, use one that everybody
+  has or send the PDF too.
+- **Sizes** are the largest the builder uses. It goes down to 32, 26, 18 and 12 points when text is long, then it stops and tells you.
 
-| Layout | Use | Rule |
-|---|---|---|
-| title | first slide | one line, one subline |
-| section | between parts | one word or phrase |
-| text-picture | most content | text left, picture right |
-| big-number | one figure | the figure, a label, a source |
-| quote | a customer or leader line | with role, only with consent |
-| closing | last slide | one next step |
+## Give an approved deck a new look
 
-## Rebranding a deck
-
-Map the old colours and fonts to the kit tokens. Keep the order, the story and the words. Swap only the look.
+Read the text out of the old deck into `outline.json` slide by slide. Then build. Keep the order, the story and the words. If the old
+deck has animations, video or drawings that must stay, change colours and fonts in the slide app by its theme menu and use only the check.

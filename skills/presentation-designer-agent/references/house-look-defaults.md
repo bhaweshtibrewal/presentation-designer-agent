@@ -13,5 +13,5 @@ defaults, not laws.
 - **text-size:** body text at least 16 px, and nothing under the configured minimum (key `min_text_px`).
 
 On slides, `min_text_px` applies to the slide as delivered (for example 1920 x 1080). A deck shown on a screen
-across a room usually needs far more than the minimum; `references/slide-rules.md` keeps the slide sizes. When an old
+across a room usually needs far more than the minimum; `references/brand-kit.md` has the slide sizes. When an old
 template meets one of these items, design it out rather than copy it, unless the design doc switched it off.
