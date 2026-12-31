@@ -2,6 +2,11 @@
 
 All notable changes to Presentation Designer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- Fixed: `deck_check.py` passed a deck with an open `[?]` and a table whose total did not add up. It flags `[?]`, TODO, TBD, sample text and brackets such as `[your name]`, also in tables and speaker notes. It flags each table row called Total that does not match the rows above. **A deck that passed before can be flagged now.**
+- It does not add up charts, a column called Total or a share such as 17%, which can be an average.
+
 ## v0.6.0
 
 - New: three finished looks, `field`, `stage` and `page`, with pictures of each in `references/looks/`. Large type, colour fields, titles

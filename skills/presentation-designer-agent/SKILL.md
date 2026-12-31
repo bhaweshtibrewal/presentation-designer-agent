@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/presentation-designer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Presentation Designer Agent
@@ -35,7 +35,8 @@ each figure you do not have with `[?]` in the outline. Never fill it.
 3. **Build.** `python3 S/build_deck.py outline.json --look field --kit kit.json --out deck.pptx`. If it says a text does not fit, cut words or make
    two slides. Accent, logo and name: `references/brand-kit.md`.
 4. **Check.** `python3 S/deck_check.py deck.pptx --fonts "Arial" --look`. For a big room add `--min-size 24 --max-words 25`: source lines and
-   footers will show, decide if the room needs them. It works on any .pptx, also one made by hand.
+   footers will show, decide if the room needs them. It works on any .pptx, also one made by hand. `open` is a `[?]` or TODO that nobody
+   filled, `total` a table row called Total that does not match the rows. It does not add up charts or a column called Total.
 5. **Look.** Export a PDF with the app the audience uses and read every page, charts first. The scripts cannot see a wrong picture, a
    replaced font or how a chart is drawn. Quick Look on a Mac draws charts plain.
 6. **Hand back** the deck, the PDF, `outline.json` and what is still `[?]`. Changes go into the outline, then build under a new name.

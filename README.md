@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/presentation-designer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -80,7 +80,7 @@ When bold text fell back to another font, it found the font file missing on the 
 
 1. Offers three finished looks and puts your accent, logo and name on them.
 2. Builds the `.pptx` from `outline.json` (`scripts/build_deck.py`), so a rebuild takes seconds. Nine layouts, native charts, speaker notes.
-3. Checks the file (`scripts/deck_check.py`) for fonts outside the kit, wordy slides and pictures left of text. With `--look` also for text out of its box, small type, weak contrast and missing titles or alt text. It prints a fingerprint.
+3. Checks the file (`scripts/deck_check.py`) for fonts outside the kit, wordy slides, pictures left of text, a `[?]` or TODO that is still open (also in tables and notes) and a table whose total does not add up. With `--look` also for text out of its box, small type, weak contrast and missing titles or alt text. It prints a fingerprint.
 4. Converts to PDF and reads every page.
 5. Guards decks others edit live with a fresh read and a fingerprint before each change.
 6. **Document kit.** Proposals, reports, spreadsheets, PDFs and HTML reports built from code on the same kit as the deck, each checked in the format the reader opens.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check a .pptx file: fonts outside the kit, word count per slide, pictures left of the main text, fingerprint.
+"""Check a .pptx file: fonts outside the kit, word count per slide, pictures left of the main text, marks such as [?] or TODO that
+are still open (also in tables and notes), tables whose row called Total does not add up, fingerprint.
 
 Usage: deck_check.py deck.pptx [--fonts "Kit Sans,Kit Mono"] [--max-words 60] [--look] [--min-size 12] [--expect <sha256>]
 
@@ -7,6 +8,7 @@ Usage: deck_check.py deck.pptx [--fonts "Kit Sans,Kit Mono"] [--max-words 60] [-
 (under 4.5, or 3 for type of 18 points and more or 14 bold: WCAG 2.2, criterion 1.4.3), things off the slide, a slide with no
 title and a picture with no alt text. Text widths are worked out for Arial, so a near miss needs your eye. Text that takes its size
 or colour from a template is counted and named as not checked.
+It does not see: text inside pictures and charts, a column called Total or a total outside a table, the same figure told twice.
 Exit 0 when nothing is flagged, 1 when something is, 2 when --expect does not match, 3 when the file cannot be read.
 """
 import argparse
@@ -61,6 +63,76 @@ def read_slide(xml):
     return {"title": title[:60], "words": words, "fonts": fonts, "picture_left": picture_left}
 
 
+OPEN = re.compile(r"\[\s*\?+\s*\]|\b(?:TODO|TBD|TBC|FIXME|XXX+)\b|(?i:\blorem ipsum\b|\bclick to add (?:text|title|subtitle)\b"
+                  r"|\[(?:insert|your|company|client|customer|name|number|date|figure|amount|placeholder)\b[^\]]{0,30}\])")
+SCALE = {"": 1, "k": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9}
+
+
+def paragraphs(root):
+    return ["".join(t.text or "" for t in p.iter(f"{{{NS['a']}}}t")) for p in root.iter(f"{{{NS['a']}}}p")]
+
+
+def number(text, comma):
+    """(value, size of its last digit) or None. comma: the decimal mark is a comma, as in 1.234,50. A dash or an empty cell is 0."""
+    t = re.sub(r"[\s\u00a0\u202f'\u2019$\u20ac\u00a3\u20b9%]|(?i:\b(?:usd|eur|gbp|inr|rs)\b\.?)", "", text)
+    if t in ("", "-", "\u2013", "\u2014"):
+        return 0.0, 0.0
+    minus = t.startswith(("-", "\u2212", "("))
+    t = t.strip("()+-\u2212")
+    if comma:
+        t = t.replace(".", "\0").replace(",", ".").replace("\0", ",")
+    m = re.fullmatch(r"(\d{1,3}(?:,\d{2,3})+|\d+)(?:\.(\d+))?(k|mn?|bn?|million|billion)?", t, re.I)
+    if not m:
+        return None
+    scale = SCALE[(m[3] or "").lower()]
+    return (-1 if minus else 1) * float(m[1].replace(",", "") + "." + (m[2] or "0")) * scale, scale * 10.0 ** -len(m[2] or "")
+
+
+def wrong_totals(rows):
+    """What is wrong with the rows called Total or Subtotal of one table, by column."""
+    out = []
+    for c in range(1, max(map(len, rows), default=0)):
+        cells = [(r[0].strip(), r[c].strip() if c < len(r) else "") for r in rows]
+        head, since, before = cells[0][1] or str(c + 1), [], []
+        top = cells[0][1]  # mostly a header such as 2026. In a table without one it is the first number
+        for name, text in cells[1:]:
+            if not re.match(r"(?:grand |sub-?\s?)?totals?\b|sum\b", name, re.I):
+                since.append(text)
+                continue
+            if len(since) > (1 if before or not re.search(r"\d", top) else 0) and re.search(r"\d", text) and (not text.endswith("%") or re.match(r"100\b", text)):  # 17% can be an average
+                good, made = False, None
+                for comma in (False, True):
+                    total, parts, older = number(text, comma), [number(x, comma) for x in since], [number(x, comma) for x in before]
+                    if total is None or None in parts or None in older:
+                        continue
+                    slack = sum(p[1] for p in parts + older + [total]) / 2 + 1e-6
+                    here, everything = sum(p[0] for p in parts), sum(p[0] for p in parts + older)
+                    first = number(top, comma) if not before else None
+                    good |= min(abs(here - total[0]), abs(everything - total[0]), abs(here + first[0] - total[0]) if first else slack + 1) <= slack
+                    made = made if made is not None else here if not older or abs(here - total[0]) < abs(everything - total[0]) else everything
+                if made is None and not any(OPEN.search(x) for x in since):
+                    out.append(f'column "{head[:30]}": a cell above the total cannot be read as a number, so it was not added up')
+                elif made is not None and not good:
+                    out.append(f'column "{head[:30]}": the rows make {f"{made:,.2f}".removesuffix(".00")}, the total says {text}')
+            top = ""
+            before, since = [text] if re.search(r"\d", text) else [], []
+    return out
+
+
+def still_open(z, name):
+    """[(kind, what)] for one slide: marks nobody filled (also in its notes) and totals that do not add up."""
+    root = ET.fromstring(z.read(name))
+    out = [("open", f'"{m[0]}" is still there: {p.strip()[:60]}') for p in paragraphs(root) if (m := OPEN.search(p))]
+    rels = name.replace("slides/", "slides/_rels/") + ".rels"
+    notes = re.search(r"notesSlides/notesSlide\d+\.xml", z.read(rels).decode("utf-8", "replace")) if rels in z.namelist() else None
+    if notes and "ppt/" + notes[0] in z.namelist():
+        out += [("open", f'"{m[0]}" is still there in the notes: {p.strip()[:60]}') for p in paragraphs(ET.fromstring(z.read("ppt/" + notes[0]))) if (m := OPEN.search(p))]
+    for t in root.iter(f"{{{NS['a']}}}tbl"):
+        rows = [[" ".join(paragraphs(c)) for c in r.findall("a:tc", NS)] for r in t.findall("a:tr", NS)]
+        out += [("total", w) for w in wrong_totals([r for r in rows if r])]
+    return out
+
+
 def check(path, kit_fonts=(), max_words=60):
     flags, slides = [], []
     with zipfile.ZipFile(path) as z:
@@ -75,6 +147,7 @@ def check(path, kit_fonts=(), max_words=60):
                 flags.append(("wordy", f"{label}: {s['words']} words"))
             if s["picture_left"]:
                 flags.append(("layout", f"{label}: picture left of the main text"))
+            flags += [(kind, f"{label}: {what}") for kind, what in still_open(z, name)]
     return flags, slides
 
 

@@ -98,3 +98,57 @@ def test_profile_sets_kit_fonts_and_word_limit():
             assert D.main([str(path)]) == 0
             assert D.main([str(path), "--fonts", "Kit Sans"]) == 1, "the flag wins"
     _in_empty_dir(body)
+
+
+def table(*rows):
+    cells = lambda r: "".join(f"<a:tc><a:txBody><a:p><a:r><a:t>{c}</a:t></a:r></a:p></a:txBody></a:tc>" for c in r)
+    return "<p:graphicFrame><a:graphic><a:graphicData><a:tbl>" + "".join(f"<a:tr>{cells(r)}</a:tr>" for r in rows) + "</a:tbl></a:graphicData></a:graphic></p:graphicFrame>"
+
+
+def kinds(*body):
+    return [k for k, _ in D.check(deck([sp("Title", 0) + "".join(body)]))[0]]
+
+
+def test_a_leftover_mark_is_flagged():
+    """A blind reader of 2026-12-31: a deck with an open [?] and a total that did not add up passed with 0 flags."""
+    for text in ("We have [?] customers", "Revenue: [ ? ]", "TODO: ask Anna", "Price TBD", "Lorem ipsum dolor", "Hello [Your name]", "Sales [insert number]"):
+        assert kinds(sp(text, 0)) == ["open"], text
+    assert kinds(table(["Year", "Sales"], ["2026", "[?]"])) == ["open"]
+    split = sp("x", 0).replace("<a:t>x</a:t></a:r>", "<a:t>We have [</a:t></a:r><a:r><a:t>?] shops</a:t></a:r>")
+    assert kinds(split) == ["open"]
+    for text in ("What now?", "Read the todo list with me", "See [1] for the source", "Is it done [yes]"):
+        assert kinds(sp(text, 0)) == [], text
+
+
+def test_a_leftover_mark_in_the_notes_is_flagged():
+    path = deck([sp("Title", 0)])
+    with zipfile.ZipFile(path, "a") as z:
+        z.writestr("ppt/slides/_rels/slide1.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r2" Target="../notesSlides/notesSlide7.xml"/></Relationships>')
+        z.writestr("ppt/notesSlides/notesSlide7.xml", f"<p:notes {P}><p:cSld><p:spTree>{sp('Say [?] here', 0)}</p:spTree></p:cSld></p:notes>")
+    flags = D.check(path)[0]
+    assert [k for k, _ in flags] == ["open"] and "in the notes" in flags[0][1], flags
+
+
+def test_a_total_that_does_not_add_up_is_flagged():
+    head = ["Cost", "2026", "2027"]
+    path = deck([sp("Costs", 0) + table(head, ["People", "60,000", "70,000"], ["Tools", "30,000", "30,000"], ["Total", "120,000", "100,000"])])
+    flags = D.check(path)[0]
+    assert flags == [("total", 'slide "Costs" (#1): column "2026": the rows make 90,000, the total says 120,000')], flags
+    assert D.main([str(path)]) == 1
+    for total in ("€90k", "90 000", "$90,000.00"):
+        assert kinds(table(["a", "b"], ["x", "60,000"], ["y", "30,000"], ["Total", total])) == [], total
+    assert kinds(table(["x", "60,000"], ["y", "30,000"], ["Total", "90,000"])) == []  # no header line
+    assert kinds(table(["a", "b"], ["x", "60.000"], ["y", "30.000"], ["Total", "120.000"])) == ["total"]
+    assert kinds(table(["a", "b"], ["x", "$1.2m"], ["y", "$0.8m"], ["Total", "$3m"])) == ["total"]
+    assert kinds(table(["a", "b"], ["x", "60%"], ["y", "30%"], ["Total", "100%"])) == ["total"]
+
+
+def test_totals_that_are_right_or_cannot_be_added_stay_quiet():
+    for rows in ([["x", "33.3%"], ["y", "33.3%"], ["z", "33.3%"], ["Total", "100%"]], [["x", "12%"], ["y", "20%"], ["Total", "17%"]], [["x", "5"], ["y", "(2)"], ["Total", "3"]],
+                 [["x", "5"], ["y", "-"], ["Total", "5"]], [["x", "5"], ["y", "6"], ["Subtotal", "11"], ["z", "4"], ["Total", "15"]],
+                 [["x", "5"], ["y", "6"], ["Total income", "11"], ["z", "1"], ["q", "2"], ["Total costs", "3"]], [["Total", "15"], ["x", "5"]], [["x", "5"], ["y", "6"], ["Total", ""]]):
+        assert kinds(table(["a", "b"], *rows)) == [], rows
+
+
+def test_a_total_with_a_cell_nobody_can_read_is_said():
+    assert kinds(table(["a", "b"], ["x", "5 or 6"], ["y", "6"], ["Total", "11"])) == ["total"]
