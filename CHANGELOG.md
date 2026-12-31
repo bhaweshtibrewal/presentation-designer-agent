@@ -7,6 +7,7 @@ All notable changes to Presentation Designer Agent are listed here. Versions fol
 - New: three finished looks, `field`, `stage` and `page`, with pictures of each in `references/looks/`. Large type, colour fields, titles
   and chapters with a full-height picture or a pattern, a place for the logo and headlines whose lines come out about equal.
 - New: `bars` and the new layout `line` are native PowerPoint charts with their own data sheet. Before, bars were drawn shapes.
+- Chart labels stay on one line in PowerPoint. Checked there: all three looks open without a repair message.
 - New: `notes` on a slide goes into the speaker view. `highlight` marks one bar or one table row.
 - Changed: without a look in the kit a deck is now built as `field`. The plain white look is gone. Colours in your kit still win.
 - Slides use theme colours, so the colour menu of the app recolours a deck. Table columns are as wide as their words need.

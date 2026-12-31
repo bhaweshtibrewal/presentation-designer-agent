@@ -355,7 +355,7 @@ def chart_xml(s, kind, rows, unit, chosen):
     size = max(14, int(s.kit["sizes"]["body"] * 0.8))
 
     def type_(colour, bold=0, pt=size):
-        return (f'<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="{pt * 100}" b="{bold}"><a:solidFill>{s.ink(colour)}</a:solidFill><a:latin typeface={quoteattr(font)}/></a:defRPr></a:pPr>'
+        return (f'<c:txPr><a:bodyPr wrap="none"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="{pt * 100}" b="{bold}"><a:solidFill>{s.ink(colour)}</a:solidFill><a:latin typeface={quoteattr(font)}/></a:defRPr></a:pPr>'
                 '<a:endParaRPr lang="en-US"/></a:p></c:txPr>')
 
     def shows(value):
