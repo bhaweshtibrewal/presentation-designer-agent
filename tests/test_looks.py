@@ -45,7 +45,7 @@ def test_long_headlines_pictures_and_full_tables_stay_inside_in_every_look():
     outline = [{"layout": "title", "title": long, "text": ["For four investors", "12 May"], **pic}, {"layout": "title", "title": long}, {"layout": "section", "title": "Next", **pic},
                {"layout": "section", "title": long}, {"layout": "text-picture", "title": long, "text": ["Short.", "A longer line about the shop."], "crop": True, **pic},
                {"layout": "big-number", "title": long, "number": "1,234,567", "label": "receipts", "source": "Count"},
-               {"layout": "table", "title": "Six by six", "header": list("abcdef"), "rows": [["Shop", "1,200", "9.5", "7", "99", "second visit"]] * 6},
+               {"layout": "table", "title": "Six by six", "header": list("abcdef"), "rows": [["Shop", "1,200", "9.5", "7", "99", "second visit"]] * 6, "source": "Shop books"},
                {"layout": "closing", "title": long, "text": "Reply by Friday."}]
     for look in B.LOOKS:
         assert build(outline, look=look, body=lambda p: D.look(p)[0]) == (0, []), look

@@ -8,6 +8,7 @@ Usage: deck_check.py deck.pptx [--fonts "Kit Sans,Kit Mono"] [--max-words 60] [-
 (under 4.5, or 3 for type of 18 points and more or 14 bold: WCAG 2.2, criterion 1.4.3), things off the slide, a slide with no
 title and a picture with no alt text. Text widths are worked out for Arial, so a near miss needs your eye. Text that takes its size
 or colour from a template is counted and named as not checked.
+Slides are taken in the order they are shown. Fonts named by the theme (+mj-lt) are read from the theme.
 It does not see: text inside pictures and charts, a column called Total or a total outside a table, the same figure told twice.
 Exit 0 when nothing is flagged, 1 when something is, 2 when --expect does not match, 3 when the file cannot be read.
 """
@@ -15,6 +16,7 @@ import argparse
 import hashlib
 import importlib.util
 import pathlib
+import posixpath
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -22,6 +24,7 @@ import zipfile
 
 NS = {"p": "http://schemas.openxmlformats.org/presentationml/2006/main",
       "a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def fingerprint(path):
@@ -33,8 +36,34 @@ def fingerprint(path):
 
 
 def slide_names(z):
+    """Slides in the order they are shown (the list in presentation.xml), else in file name order."""
     names = [n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]
-    return sorted(names, key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
+    names.sort(key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
+    try:
+        shown = ET.fromstring(z.read("ppt/presentation.xml")).findall("p:sldIdLst/p:sldId", NS)
+        target = {r.get("Id"): r.get("Target", "") for r in ET.fromstring(z.read("ppt/_rels/presentation.xml.rels"))}
+    except (KeyError, ET.ParseError):
+        return names
+    order = []
+    for s in shown:
+        t = target.get(s.get(f"{{{REL}}}id"), "")
+        t = t[1:] if t.startswith("/") else posixpath.normpath("ppt/" + t)
+        if t in names and t not in order:
+            order.append(t)
+    return order or names
+
+
+def theme_fonts(z):
+    """{"mj-lt": "Kit Sans", ...}: what +mj-lt and the like stand for in the theme."""
+    if "ppt/theme/theme1.xml" not in z.namelist():
+        return {}
+    out = {}
+    for key, part in (("mj", "majorFont"), ("mn", "minorFont")):
+        for tag, short in (("latin", "lt"), ("ea", "ea"), ("cs", "cs")):
+            el = ET.fromstring(z.read("ppt/theme/theme1.xml")).find(f".//a:{part}/a:{tag}", NS)
+            if el is not None and el.get("typeface"):
+                out[f"{key}-{short}"] = el.get("typeface")
+    return out
 
 
 def x_of(el):
@@ -42,7 +71,7 @@ def x_of(el):
     return int(off.get("x", "0")) if off is not None else 0
 
 
-def read_slide(xml):
+def read_slide(xml, theme=None):
     root = ET.fromstring(xml)
     texts, fonts, boxes, pics = [], set(), [], []
     for sp in root.iter(f"{{{NS['p']}}}sp"):
@@ -52,12 +81,15 @@ def read_slide(xml):
             boxes.append((len(words.split()), x_of(sp)))
     for tag in ("latin", "ea", "cs"):
         for f in root.iter(f"{{{NS['a']}}}{tag}"):
-            if f.get("typeface") and not f.get("typeface").startswith("+"):
-                fonts.add(f.get("typeface"))
+            face = f.get("typeface") or ""
+            face = (theme or {}).get(face[1:], "") if face.startswith("+") else face
+            if face:
+                fonts.add(face)
     for pic in root.iter(f"{{{NS['p']}}}pic"):
         pics.append(x_of(pic))
     title = texts[0] if texts else "(untitled)"
-    words = sum(len(t.split()) for t in texts)
+    words = sum(len(t.split()) for t in texts) + sum(len(" ".join(t.text or "" for t in tbl.iter(f"{{{NS['a']}}}t")).split())
+                                                     for tbl in root.iter(f"{{{NS['a']}}}tbl"))
     main_x = max(boxes)[1] if boxes else None
     picture_left = bool(pics) and main_x is not None and min(pics) < main_x
     return {"title": title[:60], "words": words, "fonts": fonts, "picture_left": picture_left}
@@ -136,8 +168,9 @@ def still_open(z, name):
 def check(path, kit_fonts=(), max_words=60):
     flags, slides = [], []
     with zipfile.ZipFile(path) as z:
+        theme = theme_fonts(z)
         for i, name in enumerate(slide_names(z), 1):
-            s = read_slide(z.read(name))
+            s = read_slide(z.read(name), theme)
             slides.append(s)
             label = f'slide "{s["title"]}" (#{i})'
             if kit_fonts:

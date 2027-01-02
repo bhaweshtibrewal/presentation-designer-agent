@@ -124,3 +124,11 @@ def test_the_shown_runs_are_real():
                        text=True, cwd=PITCH, timeout=60)
     for f in (ROOT / "README.md", ROOT / "skills" / "presentation-designer-agent" / "references" / "worked-example.md"):
         assert r.returncode == 0 and r.stdout.strip() in f.read_text(encoding="utf-8"), f
+
+
+def test_a_table_of_figures_with_no_source_is_named():
+    figures = {"layout": "table", "title": "Costs", "header": ["Item", "2026"], "rows": [["Rent", "1,200"], ["Total", "1,200"]]}
+    r, _ = build([figures])
+    assert r.returncode == 1 and "no source line" in r.stdout
+    r, _ = build([dict(figures, rows=[["Rent", "yes"], ["Staff", "no"]])])
+    assert r.returncode == 0, r.stdout

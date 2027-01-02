@@ -514,7 +514,7 @@ def lay_out(slide, n, kit, folder, notes):
     if slide.get("source"):
         x, y, w, h = at["source"]
         s.text(["Source: " + " ".join(str(slide["source"]).split())], "caption", (x, y, w if look == "page" or has_picture else 11.0, h), colour="muted", anchor="b")
-    elif kind in ("big-number", "bars", "line"):
+    elif kind in ("big-number", "bars", "line") or kind == "table" and any(c.isdigit() for r in slide["rows"] for x in r[1:] for c in str(x)):
         notes.append(f"{where}: a figure with no source line")
     if n > 1 and kind not in ("section", "closing"):
         x, y = at["foot"]

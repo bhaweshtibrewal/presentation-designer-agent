@@ -152,3 +152,39 @@ def test_totals_that_are_right_or_cannot_be_added_stay_quiet():
 
 def test_a_total_with_a_cell_nobody_can_read_is_said():
     assert kinds(table(["a", "b"], ["x", "5 or 6"], ["y", "6"], ["Total", "11"])) == ["total"]
+
+
+def _with(path, parts):
+    """The same deck plus extra parts, such as presentation.xml or a theme."""
+    with zipfile.ZipFile(path, "a") as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+    return path
+
+
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+def test_slides_follow_the_presentation_order():
+    path = _with(deck([sp("Second in the show", 0), sp("First in the show", 0)]), {
+        "ppt/presentation.xml": f'<p:presentation {P} xmlns:r="{R}"><p:sldIdLst><p:sldId id="256" r:id="rId9"/><p:sldId id="257" r:id="rId8"/></p:sldIdLst></p:presentation>',
+        "ppt/_rels/presentation.xml.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        f'<Relationship Id="rId8" Type="{R}/slide" Target="slides/slide1.xml"/><Relationship Id="rId9" Type="{R}/slide" Target="/ppt/slides/slide2.xml"/></Relationships>'})
+    _, slides = D.check(path)
+    assert [s["title"] for s in slides] == ["First in the show", "Second in the show"]
+
+
+def test_theme_fonts_are_read_from_the_theme():
+    theme = (f'<a:theme {P}><a:themeElements><a:fontScheme><a:majorFont><a:latin typeface="Kit Sans"/><a:ea typeface=""/></a:majorFont>'
+             '<a:minorFont><a:latin typeface="Other Sans"/><a:ea typeface=""/></a:minorFont></a:fontScheme></a:themeElements></a:theme>')
+    path = _with(deck([sp("Title", 0, "+mj-lt") + sp("Body", 0, "+mn-lt") + sp("More", 0, "+mn-ea")]), {"ppt/theme/theme1.xml": theme})
+    flags, _ = D.check(path, ["Kit Sans"])
+    assert [d for _, d in flags] == ['slide "Title" (#1): Other Sans']
+
+
+def test_words_in_a_table_count():
+    cells = "".join(f"<a:tc><a:txBody><a:p><a:r><a:t>{w}</a:t></a:r></a:p></a:txBody></a:tc>" for w in ("one two three", "four five"))
+    table = f'<p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tr>{cells}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'
+    flags, slides = D.check(deck([sp("Plan", 0) + table]), [], 5)
+    assert slides[0]["words"] == 6 and slides[0]["title"] == "Plan" and [k for k, _ in flags] == ["wordy"]
+

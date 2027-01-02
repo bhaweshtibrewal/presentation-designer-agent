@@ -2,6 +2,15 @@
 
 All notable changes to Presentation Designer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.3
+
+Script fixes only. Each has a test that failed before and passes now.
+
+- Fixed: `deck_check.py` read the slides in file name order. It now follows the order they are shown in.
+- Fixed: `deck_check.py` skipped fonts set by the theme (`+mj-lt`). It now reads them from the theme and holds them against `--fonts`.
+- Fixed: words inside a table did not count towards `--max-words`. They do now.
+- Fixed: `build_deck.py` said nothing about a table of figures with no source line. It now names it, as it does for a chart.
+
 ## v0.6.2
 
 - The page has a new title: "Presentation Designer: slides that look designed and stay editable". What it runs in stands in the first line under it.
